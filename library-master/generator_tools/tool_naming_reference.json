@@ -1,0 +1,178 @@
+{
+  "naming_rules": {
+    "format": "snake_case",
+    "pattern": "{domain}_{function}",
+    "guidelines": [
+      "使用小寫字母和底線",
+      "避免使用縮寫，除非是常見縮寫 (如 oaa, asf, ge)",
+      "名稱應清楚表達功能用途",
+      "domain 通常代表資料來源或業務領域",
+      "function 通常是動作或資料類型 (search, finder, rule, forms 等)"
+    ]
+  },
+  "existing_tools": [
+    {
+      "name": "asf_emergency_response",
+      "category": "學務處 (ASF)",
+      "description": "緊急應變相關"
+    },
+    {
+      "name": "asf_faq",
+      "category": "學務處 (ASF)",
+      "description": "常見問題"
+    },
+    {
+      "name": "asf_knowledge",
+      "category": "學務處 (ASF)",
+      "description": "知識庫"
+    },
+    {
+      "name": "asf_news",
+      "category": "學務處 (ASF)",
+      "description": "新聞資訊"
+    },
+    {
+      "name": "asf_notices",
+      "category": "學務處 (ASF)",
+      "description": "公告通知"
+    },
+    {
+      "name": "asf_sampling_sop",
+      "category": "學務處 (ASF)",
+      "description": "抽樣標準作業程序"
+    },
+    {
+      "name": "borrow_rules",
+      "category": "圖書館 (Library)",
+      "description": "借閱規則"
+    },
+    {
+      "name": "course_search",
+      "category": "課程 (Course)",
+      "description": "課程搜尋"
+    },
+    {
+      "name": "hospital_rule",
+      "category": "醫院 (Hospital)",
+      "description": "醫院規則"
+    },
+    {
+      "name": "library",
+      "category": "圖書館 (Library)",
+      "description": "圖書館基本功能"
+    },
+    {
+      "name": "library_elearning",
+      "category": "圖書館 (Library)",
+      "description": "電子學習資源"
+    },
+    {
+      "name": "library_forms",
+      "category": "圖書館 (Library)",
+      "description": "圖書館表單"
+    },
+    {
+      "name": "library_guide",
+      "category": "圖書館 (Library)",
+      "description": "圖書館導覽"
+    },
+    {
+      "name": "library_hours",
+      "category": "圖書館 (Library)",
+      "description": "開放時間"
+    },
+    {
+      "name": "library_staff_finder",
+      "category": "人員 (Staff)",
+      "description": "圖書館人員查詢"
+    },
+    {
+      "name": "library_staff_search",
+      "category": "人員 (Staff)",
+      "description": "圖書館人員搜尋"
+    },
+    {
+      "name": "micro_ge_search",
+      "category": "課程 (Course)",
+      "description": "微學分通識課程搜尋"
+    },
+    {
+      "name": "modules_search",
+      "category": "模組 (Module)",
+      "description": "模組搜尋"
+    },
+    {
+      "name": "oaa_forms",
+      "category": "教務處 (OAA)",
+      "description": "教務處表單"
+    },
+    {
+      "name": "oaa_regulations",
+      "category": "教務處 (OAA)",
+      "description": "教務處規章"
+    },
+    {
+      "name": "oaa_staff_finder",
+      "category": "人員 (Staff)",
+      "description": "教務處人員查詢"
+    },
+    {
+      "name": "test_asf",
+      "category": "測試 (Test)",
+      "description": "學務處測試工具"
+    },
+    {
+      "name": "unified_activities",
+      "category": "活動 (Activity)",
+      "description": "整合活動資訊"
+    },
+    {
+      "name": "university_bachelor",
+      "category": "大學 (University)",
+      "description": "大學部相關"
+    }
+  ],
+  "domain_categories": {
+    "library": "圖書館相關功能",
+    "oaa": "教務處 (Office of Academic Affairs)",
+    "asf": "學務處 (Academic and Student Affairs)",
+    "course": "課程相關",
+    "staff": "人員查詢",
+    "hospital": "醫院相關",
+    "form": "表單",
+    "rule": "規則規章",
+    "activity": "活動",
+    "module": "模組",
+    "university": "大學整體"
+  },
+  "function_types": {
+    "search": "搜尋功能",
+    "finder": "查詢/尋找功能",
+    "rule": "規則/規章",
+    "forms": "表單集合",
+    "regulations": "規章制度",
+    "news": "新聞資訊",
+    "faq": "常見問題",
+    "knowledge": "知識庫",
+    "notices": "公告通知",
+    "sop": "標準作業程序",
+    "guide": "導覽指南",
+    "hours": "時間相關",
+    "elearning": "電子學習"
+  },
+  "naming_examples": {
+    "good": [
+      "library_staff_search - 清楚表達是圖書館的人員搜尋",
+      "oaa_regulations - 明確指出教務處規章",
+      "course_search - 簡潔明瞭的課程搜尋",
+      "asf_emergency_response - 具體說明緊急應變功能"
+    ],
+    "avoid": [
+      "lib_sch - 過度縮寫，不易理解",
+      "searchCourse - 使用 camelCase 而非 snake_case",
+      "library-search - 使用連字號而非底線",
+      "LibrarySearch - 使用 PascalCase 而非 snake_case"
+    ]
+  },
+  "llm_prompt_template": "請根據以下描述和內容，為新的 MCP Tool 命名。\n\n命名規則：\n1. 使用 snake_case 格式（小寫+底線）\n2. 遵循 {domain}_{function} 的模式\n3. domain 代表資料來源或業務領域\n4. function 代表動作或資料類型\n5. 避免過度縮寫，保持清晰易懂\n\n現有工具參考（可參考但不必完全遵循）：\n{existing_tools_list}\n\n常用 domain: library, oaa, asf, course, staff, hospital, activity, module\n常用 function: search, finder, rule, forms, regulations, news, faq, guide, hours\n\n工具描述：{description}\n內容摘要：{content_summary}\n\n請提供 3 個符合規範的命名建議，並簡單說明選擇理由。"
+}

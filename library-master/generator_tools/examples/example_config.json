@@ -1,0 +1,33 @@
+{
+  "tool_name": "example_search",
+  "mcp_server_name": "nchu_example",
+  "description": "Example MCP Tool - 範例搜尋工具",
+  "output_directory": "example_tools",
+  "output_filename": "example_api.py",
+  "data_source": {
+    "type": "json",
+    "path": "data/example/example_data.json"
+  },
+  "tools": [
+    {
+      "function_name": "example_search_by_keyword",
+      "description": "Search examples by keyword",
+      "args": [
+        {"name": "keyword", "type": "str", "description": "Search keyword"},
+        {"name": "limit", "type": "int", "default": 10, "description": "Maximum number of results to return"}
+      ],
+      "return_type": "str",
+      "return_description": "JSON formatted search results",
+      "implementation_hint": "Search through DATA and filter by keyword"
+    },
+    {
+      "function_name": "example_get_all",
+      "description": "Get all examples",
+      "args": [
+        {"name": "limit", "type": "int", "default": 20, "description": "Maximum number of results"}
+      ],
+      "return_type": "str",
+      "return_description": "JSON formatted list of all examples"
+    }
+  ]
+}

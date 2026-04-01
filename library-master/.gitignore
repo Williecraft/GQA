@@ -1,0 +1,51 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# macOS system files
+.DS_Store
+
+# Virtual environments
+.venv
+.google_api_key
+
+# Environment variables
+.env
+.alma_analytics_api_key
+
+# Log files
+/logs
+*.log
+
+# Scraped data (cron jobs)
+/data/activities/*
+/data/news/*
+!data/activities/.gitkeep
+!data/news/.gitkeep
+
+# staff data (scraped data)
+/data/staff/*
+!data/staff/.gitkeep
+
+# forms data (scraped data)
+/data/forms/*
+!data/forms/.gitkeep
+
+# Library hours cache (manually downloaded HTML)
+/data/library/library_hours_cache.html
+/data/library/library_hours.json
+
+# HTML cache files in data folder
+/data/**/*.html
+
+# OAA rules scraper cache
+/data/rules/oaa_rules_cache/
+/data/rules/oaa_rules_pdf_cache/
+
+.cache
+.vscode
+

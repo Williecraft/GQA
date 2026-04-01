@@ -1,0 +1,147 @@
+請仔細分析這份經過OCR處理的PDF表單，識別所有需要填寫的欄位以及其可填寫範圍之座標。
+
+我會提供OCR識別到的表格內文字和單元格的座標位置。
+請利用這些數據來決定最精確的欄位可填寫範圍及其中的文字起始位置。
+
+**任務目標**：
+1. 識別所有使用者可能需要填寫的空欄位以及填寫方式，若無特殊情形可預設文字起始位置置左且上下置中 (default → "position": ""，其餘根據起始位置分為九宮格→ "position": "top-left","top-center","top-right","center","right-center","left-bottom","bottom","right-bottom")。
+2. 根據欄位以及單元格座標，為每個欄位選擇最佳的可填寫座標範圍 (欄位之左下角座標→"x","y"，以及其延伸寬度&高度→"width","height")。
+3. 以表單填寫人角度為主，將非填寫人能掌握或需親自填寫的欄位過濾掉 (e.g. : 申請人簽名、承辦人同意與否、申請單位意見、資料黏貼處...等等)
+
+**輸入數據說明**：
+- `page_number`: 此頁面之頁數
+- `box_list`: list dict(x_tl,y_tl,x_br,y_br,label) 
+  偵測到的單元格之左上角與右下角座標，以及可能包含其中的文字內容。
+- `text_list`: list dict(x_tl,y_tl,x_br,y_br,text)
+  偵測到的文字內容之左上角與右下角座標。
+- 所有座標都已經是 PDF 座標系(左下角為原點,右側及上方為正方向)，請直接使用。
+
+**欄位類型定義**：
+
+| type | 說明 | options | special_text |
+|------|------|---------|--------------|
+| `text` | 自由輸入文字 | `[]` | `""` |
+| `checkbox` | 單一勾選框 (是/否) | `["是", "否"]` | 勾選符號，如 `"▉"`, `"☑"`, `"✓"` |
+| `radio` | 單選題 (多選一) | `["選項A", "選項B", ...]` | 選中符號，如 `"▉"`, `"●"` |
+| `multiselect` | 複選題 (可多選) | `["選項A", "選項B", ...]` | 選中符號，如 `"▉"`, `"☑"` |
+
+**重要規則**：
+1. **fields 與 fieldPositions 的 name/key 必須完全一致**
+2. **每個可填寫/可勾選的位置都必須有獨立的欄位**
+3. **checkbox 類型**：每個勾選框獨立一個欄位，options 固定為 `["是", "否"]`
+4. **radio 類型**：每個選項獨立一個欄位，共用相同前綴名稱，options 記錄該選項代表的值
+5. **special_text**：記錄勾選/選中時要填入的符號
+
+**範例：checkbox (單一勾選框)**
+表單顯示：「□ 同意上述條款」
+```json
+{
+  "name": "agreeTerms",
+  "label": "同意上述條款", 
+  "type": "checkbox",
+  "options": ["是", "否"],
+  "question": "是否同意上述條款?"
+}
+// fieldPositions: "agreeTerms": { ..., "special_text": "▉" }
+```
+
+**範例：radio (單選題，多選一)**
+表單顯示：「提前畢業期間：□一學年 □一學期」(只能選一個)
+```json
+// 欄位1
+{
+  "name": "earlyGraduationPeriodOneYear",
+  "label": "提前畢業期間：一學年",
+  "type": "radio",
+  "options": ["一學年"],
+  "question": "提前畢業期間是否為一學年?"
+}
+// 欄位2  
+{
+  "name": "earlyGraduationPeriodOneSemester",
+  "label": "提前畢業期間：一學期",
+  "type": "radio", 
+  "options": ["一學期"],
+  "question": "提前畢業期間是否為一學期?"
+}
+// fieldPositions 各自對應，special_text: "▉"
+```
+
+**範例：multiselect (複選題)**
+表單顯示：「申請原因：□課業 □家庭 □健康」(可複選)
+```json
+// 欄位1
+{
+  "name": "reasonAcademic",
+  "label": "申請原因：課業",
+  "type": "multiselect",
+  "options": ["課業"],
+  "question": "申請原因是否包含課業因素?"
+}
+// 欄位2、3 類似...
+```
+
+**輸出要求**：
+對於每個頁面，請提供：
+1. **name**: 欄位名稱（英文，camelCase）
+2. **label**: 欄位標籤（中文）
+3. **type**: 欄位類型（text/checkbox/radio/multiselect）
+4. **required**: 是否必填（boolean）
+5. **question**: 收集資料時的問題
+6. **options**: 選項陣列（依類型填寫）
+7. **fieldPositions**: 填寫位置資訊
+   - x, y: 填寫區域左下角座標
+   - width, height: 填寫區域尺寸
+   - special_text: 勾選/選中時填入的符號（text 類型為空字串）
+   - position: 文字起始位置（預設空字串為靠左置中）
+
+請以 list JSON 格式返回：
+```json
+[
+  {
+    "PageNumber": "0",
+    "fields": [
+      {
+        "name": "studentId",
+        "label": "學號",
+        "type": "text",
+        "required": true,
+        "question": "請輸入您的學號",
+        "options": []
+      },
+      {
+        "name": "agreeTerms",
+        "label": "同意條款",
+        "type": "checkbox",
+        "required": true,
+        "question": "是否同意上述條款?",
+        "options": ["是", "否"]
+      }
+    ],
+    "fieldPositions": [
+      {
+        "studentId": {
+          "x": 145,
+          "y": 132,
+          "width": 100,
+          "height": 20,
+          "special_text": "",
+          "position": ""
+        }
+      },
+      {
+        "agreeTerms": {
+          "x": 50,
+          "y": 100,
+          "width": 12,
+          "height": 12,
+          "special_text": "▉",
+          "position": "center"
+        }
+      }
+    ]
+  }
+]
+```
+
+只返回 JSON，不要其他說明。

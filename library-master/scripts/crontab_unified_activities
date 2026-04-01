@@ -1,0 +1,12 @@
+# 每小時的 0-3 分鐘時，分別更新各個活動報名資料來源
+# 步驟 1: 更新圖書館研習服務
+0 * * * * cd __PROJECT_PATH__ && .venv/bin/python runners/activities/run_library_instruction_service.py >> logs/cron_library_instruction_service.log 2>&1
+
+# 步驟 2: 更新 EMI 工作坊
+1 * * * * cd __PROJECT_PATH__ && .venv/bin/python runners/activities/run_emi_workshops_scraper.py >> logs/cron_emi_workshops.log 2>&1
+
+# 步驟 3: 更新 PSFCOST 研習暨演講活動
+2 * * * * cd __PROJECT_PATH__ && .venv/bin/python runners/activities/run_psfcost_activities.py >> logs/cron_psfcost_activities.log 2>&1
+
+# 步驟 4: 統一所有活動報名資料並觸發熱重載（在第 3 分鐘執行，確保前面都完成）
+3 * * * * cd __PROJECT_PATH__ && .venv/bin/python scripts/unify_activities.py >> logs/cron_unify_activities.log 2>&1

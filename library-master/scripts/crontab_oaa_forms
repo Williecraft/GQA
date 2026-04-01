@@ -1,0 +1,3 @@
+# 教務處相關文件表單爬蟲 - 每天早上 8:30 執行
+# 分 時 日 月 週
+30 8 * * * cd __PROJECT_PATH__ && .venv/bin/python runners/run_oaa_forms.py >> logs/cron_oaa_forms.log 2>&1

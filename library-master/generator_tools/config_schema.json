@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MCP Tool Configuration",
+  "description": "Configuration schema for generating MCP tools",
+  "type": "object",
+  "required": ["tool_name", "mcp_server_name", "description", "output_directory", "output_filename", "tools"],
+  "properties": {
+    "tool_name": {
+      "type": "string",
+      "description": "Name of the tool (used for internal identification)"
+    },
+    "mcp_server_name": {
+      "type": "string",
+      "description": "Name for FastMCP server initialization"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of the tool module"
+    },
+    "output_directory": {
+      "type": "string",
+      "description": "Directory name for output (e.g., 'example_tools')"
+    },
+    "output_filename": {
+      "type": "string",
+      "description": "Output filename (e.g., 'example_api.py')"
+    },
+    "data_source": {
+      "type": "object",
+      "description": "Data source configuration",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["json", "none"],
+          "description": "Type of data source"
+        },
+        "path": {
+          "type": "string",
+          "description": "Relative path to data file from project root"
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "List of tool functions to generate",
+      "items": {
+        "type": "object",
+        "required": ["function_name", "description", "return_type"],
+        "properties": {
+          "function_name": {
+            "type": "string",
+            "description": "Name of the tool function"
+          },
+          "description": {
+            "type": "string",
+            "description": "Docstring description for the function"
+          },
+          "args": {
+            "type": "array",
+            "description": "Function arguments",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "description"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Argument name"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Python type hint (e.g., 'str', 'int', 'List[str]')"
+                },
+                "default": {
+                  "description": "Default value for the argument"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Argument description for docstring"
+                }
+              }
+            }
+          },
+          "return_type": {
+            "type": "string",
+            "description": "Return type hint (e.g., 'str', 'Dict', 'List[Dict]')"
+          },
+          "return_description": {
+            "type": "string",
+            "description": "Description of return value"
+          },
+          "implementation_hint": {
+            "type": "string",
+            "description": "Optional hint for implementation logic"
+          }
+        }
+      }
+    }
+  }
+}

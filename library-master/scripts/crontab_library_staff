@@ -1,0 +1,3 @@
+# 每月 1 號凌晨 2:00 更新圖書館職員資料
+# 自動爬取 9 個單位的職員資料並統一合併
+0 2 1 * * cd __PROJECT_PATH__ && .venv/bin/python runners/run_all_library_staff.py && .venv/bin/python scripts/unify_library_staff.py >> logs/cron_library_staff.log 2>&1

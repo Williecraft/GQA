@@ -1,0 +1,2 @@
+# 每天早上八點和下午四點整點，更新圖書館開放時間
+0 8,16 * * * cd __PROJECT_PATH__ && .venv/bin/python runners/run_library_hours.py >> logs/cron_scrapers.log 2>&1

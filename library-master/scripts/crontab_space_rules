@@ -1,0 +1,2 @@
+# 每天早上八點，更新圖書館空間預約及使用規則
+0 8 * * * cd __PROJECT_PATH__ && .venv/bin/python runners/run_space_rules.py >> logs/cron_space_rules.log 2>&1

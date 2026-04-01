@@ -1,0 +1,50 @@
+{
+  "tool_name": "asf_sampling_sop",
+  "mcp_server_name": "nchu_asf_sampling_sop",
+  "description": "非洲豬瘟疑似病例採樣SOP查詢工具 - 提供採樣標準程序、防護裝備、包裝運輸等資訊查詢",
+  "output_directory": "asf_sop_tools",
+  "output_filename": "asf_sampling_sop_api.py",
+  "data_source": {
+    "type": "json",
+    "path": "data/asf_sop/asf_sampling_sop.json"
+  },
+  "tools": [
+    {
+      "function_name": "asf_sop_search",
+      "description": "搜尋非洲豬瘟採樣SOP相關內容",
+      "args": [
+        {"name": "keyword", "type": "str", "description": "搜尋關鍵字（例如：採血、防護裝備、消毒）"},
+        {"name": "limit", "type": "int", "default": 5, "description": "最多回傳幾個段落"}
+      ],
+      "return_type": "str",
+      "return_description": "JSON格式的搜尋結果，包含相關段落的標題和內容",
+      "implementation_hint": "在DATA的sections中搜尋包含keyword的段落"
+    },
+    {
+      "function_name": "asf_sop_get_section",
+      "description": "取得特定章節的完整內容",
+      "args": [
+        {"name": "section_name", "type": "str", "description": "章節名稱（例如：採樣注意事項、個人防護裝備、採血位置與方法）"}
+      ],
+      "return_type": "str",
+      "return_description": "JSON格式的章節內容",
+      "implementation_hint": "根據heading名稱找到對應的section並回傳"
+    },
+    {
+      "function_name": "asf_sop_list_sections",
+      "description": "列出所有SOP章節標題",
+      "args": [],
+      "return_type": "str",
+      "return_description": "JSON格式的章節標題列表",
+      "implementation_hint": "回傳所有sections的heading"
+    },
+    {
+      "function_name": "asf_sop_get_summary",
+      "description": "取得非洲豬瘟採樣SOP的摘要說明",
+      "args": [],
+      "return_type": "str",
+      "return_description": "SOP文件的標題和摘要",
+      "implementation_hint": "回傳DATA的title和summary"
+    }
+  ]
+}

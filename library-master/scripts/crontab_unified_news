@@ -1,0 +1,12 @@
+# 每小時的 0-3 分鐘時，分別更新各個新聞資料來源
+# 步驟 1: 更新圖書館最新消息
+0 * * * * cd __PROJECT_PATH__ && .venv/bin/python runners/news/run_library_news.py >> logs/cron_library_news.log 2>&1
+
+# 步驟 2: 更新學校最新消息
+1 * * * * cd __PROJECT_PATH__ && .venv/bin/python runners/news/run_school_news.py >> logs/cron_school_news.log 2>&1
+
+# 步驟 3: 更新教務處最新消息
+2 * * * * cd __PROJECT_PATH__ && .venv/bin/python runners/news/run_oaa_news.py >> logs/cron_oaa_news.log 2>&1
+
+# 步驟 4: 統一所有新聞資料並觸發熱重載（在第 3 分鐘執行，確保前面都完成）
+3 * * * * cd __PROJECT_PATH__ && .venv/bin/python scripts/unify_news.py >> logs/cron_unify_news.log 2>&1

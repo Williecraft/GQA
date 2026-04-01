@@ -1,0 +1,2 @@
+# 圖書館表單資料爬蟲 - 每日早上 8:30 更新
+30 8 * * * cd __PROJECT_PATH__ && .venv/bin/python runners/run_library_forms.py >> logs/cron_library_forms.log 2>&1
