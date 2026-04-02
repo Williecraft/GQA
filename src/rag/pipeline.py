@@ -25,61 +25,26 @@ class RAGPipeline:
             "question": question,
             "answer": answer,
             "tables": used_tables,
-            "thoughts": [
-                {
-                    "id": "retrieve",
-                    "title": "1. Retrieval",
-                    "summary": f"TWIG 取回前 {len(used_tables)} 張最相關表格。",
-                    "details": {
-                        "top_k": top_k,
-                        "tables": [
-                            {
-                                "rank": table.get("rank"),
-                                "score": table.get("score"),
-                                "sheet_name": table.get("sheet_name"),
-                                "table_id": table.get("table_id"),
-                            }
-                            for table in used_tables
-                        ],
-                    },
-                },
-                {
-                    "id": "augment",
-                    "title": "2. Augmentation",
-                    "summary": f"將 {len(augmentation['contexts'])} 張表格壓縮成可供生成器閱讀的結構化上下文。",
-                    "details": {
-                        "contexts": augmentation["contexts"],
-                    },
-                },
-                {
-                    "id": "generate",
-                    "title": "3. Generation",
-                    "summary": f"使用 {self.cfg.generator_model} 生成最終回答。",
-                    "details": {
-                        "model": self.cfg.generator_model,
-                        "prompt_preview": prompt[:2000],
-                    },
-                },
-            ],
+            "table_panel": {
+                "title": "Retrieved Tables",
+                "summary": f"TWIG 取回前 {len(used_tables)} 張相關表格，可展開查看。",
+            },
         }
 
     @staticmethod
     def _build_prompt(question: str, prompt_context: str) -> str:
         return f"""你是一個政府開放資料表格問答助手。
 
-你的任務：
-1. 只根據提供的表格內容回答。
-2. 若資料不足以精確回答，必須明確說明不確定之處。
-3. 優先直接回答使用者問題，再補充你依據了哪些表格。
-4. 回答請使用繁體中文。
-5. 若可以從預覽列中觀察出答案，就直接整理；若只能部分推論，也請清楚標示。
+請根據提供的表格內容，直接用自然、流暢、像真人助理一樣的繁體中文回答使用者。
+
+回答規則：
+1. 先直接回答問題，不要使用「直接回答：」「依據表格：」「限制：」這種標題。
+2. 若答案有不確定性，請自然地在句子裡說明，不要條列。
+3. 只根據提供的表格內容作答；若資料不足，就坦白說目前只能做有限判斷。
+4. 可以在回答裡自然提到你主要參考了哪張表格，但不要把回答寫成模板。
+5. 不要使用 markdown 標題或條列，除非使用者明確要求。
 
 {prompt_context}
-
-請輸出：
-- 先給一段直接回答
-- 接著用「依據表格」簡短列出你主要參考的表格名稱
-- 若有限制或不確定性，用「限制」說明
 
 使用者問題：{question}
 """

@@ -5,7 +5,7 @@ const inputEl = document.getElementById("messageInput");
 const sendBtn = document.getElementById("sendButton");
 const statusBadge = document.getElementById("statusBadge");
 const quickActionsEl = document.getElementById("quickActions");
-const DEFAULT_TOP_K = 5;
+const DEFAULT_TOP_K = 10;
 
 // ── 初始化 ──
 document.addEventListener("DOMContentLoaded", () => {
@@ -119,37 +119,20 @@ function appendRagResponse(payload) {
 
     const answer = payload.answer || "目前無法生成回答。";
     const results = payload.tables || [];
-    const thoughts = payload.thoughts || [];
+    const tablePanel = payload.table_panel || {
+        title: "Retrieved Tables",
+        summary: `TWIG 取回前 ${results.length} 張相關表格，可展開查看。`,
+    };
 
     let html = `
         <div class="message-avatar">🤖</div>
         <div class="message-content">
-            <div class="answer-block">
-                <div class="answer-label">最終回答</div>
-                <div class="answer-text">${formatText(answer)}</div>
-            </div>
-            <div class="accordion-group">
-    `;
-
-    thoughts.forEach((thought, index) => {
-        html += `
-            <details class="thinking-step" ${index === 0 ? "open" : ""}>
+            <details class="thinking-step compact-step">
                 <summary>
-                    <span>${escapeHtml(thought.title)}</span>
-                    <span class="thinking-summary">${escapeHtml(thought.summary || "")}</span>
+                    <span>${escapeHtml(tablePanel.title || "Retrieved Tables")}</span>
+                    <span class="thinking-summary">${escapeHtml(tablePanel.summary || "")}</span>
                 </summary>
-                <div class="thinking-body">${renderThoughtDetails(thought)}</div>
-            </details>
-        `;
-    });
-
-    html += `
-            <details class="thinking-step table-step">
-                <summary>
-                    <span>Retrieved Tables</span>
-                    <span class="thinking-summary">保留檢索到的 Top-${results.length} 表格，可展開查看。</span>
-                </summary>
-                <div class="thinking-body">
+                <div class="thinking-body compact-body">
                     <p>找到 <strong>${results.length}</strong> 筆相關的政府表格：</p>
     `;
 
@@ -197,9 +180,12 @@ function appendRagResponse(payload) {
     html += `
                 </div>
             </details>
+            <div class="answer-block answer-block-main">
+                <div class="answer-text answer-text-main">${formatText(answer)}</div>
             </div>
         </div>
     `;
+
     div.innerHTML = html;
     messagesEl.appendChild(div);
     scrollToBottom();
@@ -278,39 +264,3 @@ function parseCSVRow(row) {
 }
 
 
-function renderThoughtDetails(thought) {
-    const details = thought.details || {};
-
-    if (thought.id === "retrieve") {
-        const items = (details.tables || []).map((table) => `
-            <li>#${table.rank} ${escapeHtml(table.sheet_name || "")} <span class="inline-meta">score ${table.score}</span></li>
-        `).join("");
-        return `<ul class="thought-list">${items}</ul>`;
-    }
-
-    if (thought.id === "augment") {
-        const items = (details.contexts || []).map((ctx) => `
-            <div class="context-card">
-                <div class="context-title">#${ctx.rank} ${escapeHtml(ctx.sheet_name || "")}</div>
-                <div class="context-meta">${escapeHtml(ctx.summary || "")}</div>
-                <div class="context-meta">欄位: ${escapeHtml((ctx.headers || []).join(", "))}</div>
-            </div>
-        `).join("");
-        return items || "<p>無 augmentation 資訊。</p>";
-    }
-
-    if (thought.id === "generate") {
-        return `
-            <div class="context-card">
-                <div class="context-title">Model</div>
-                <div class="context-meta">${escapeHtml(details.model || "")}</div>
-            </div>
-            <div class="context-card">
-                <div class="context-title">Prompt Preview</div>
-                <pre class="prompt-preview">${escapeHtml(details.prompt_preview || "")}</pre>
-            </div>
-        `;
-    }
-
-    return `<pre class="prompt-preview">${escapeHtml(JSON.stringify(details, null, 2))}</pre>`;
-}

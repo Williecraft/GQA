@@ -58,7 +58,7 @@ class Settings:
 
     # --- 評估參數 ---
     top_k: int = 10
-    rag_retrieve_top_k: int = 5
+    rag_retrieve_top_k: int = 10
     rag_max_rows_per_table: int = 5
     rag_max_columns_per_table: int = 8
     rag_prompt_char_limit: int = 12000

@@ -21,7 +21,7 @@ from src.api.service import GQAService
 app = Flask(__name__, static_folder="public", static_url_path="")
 
 service: GQAService = None
-DEFAULT_RAG_TOP_K = 5
+DEFAULT_RAG_TOP_K = 10
 
 
 # ── 靜態頁面 ──────────────────────────────────────────────
