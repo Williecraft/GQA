@@ -76,12 +76,39 @@ class Settings:
     dev_ratio: float = 0.1
     test_ratio: float = 0.1
 
+    # --- Query 生成設定 ---
+    query_gen_model: str = "llama3.1:8b-instruct-fp16"
+    query_gen_endpoint: str = "https://ollama.nlpnchu.org/api/generate"
+    query_gen_tags_endpoint: str = "https://ollama.nlpnchu.org/api/tags"
+    query_gen_min_per_table: int = 4
+    query_gen_max_per_table: int = 8
+    query_gen_max_retries: int = 5
+    query_gen_preview_rows: int = 20
+    query_gen_request_timeout: int = 180
+    query_gen_temperature: float = 0.4
+    query_gen_output_dataset: str = "datagov_new"  # 輸出到新資料夾，舊 datagov 不動
+    query_gen_self_retrieval_top_k: int = 20
+    query_gen_enable_self_retrieval: bool = True
+    query_gen_sample_every: int = 100
+
     # --- 便捷路徑方法 ---
     def table_path(self, split: str) -> Path:
         return self.table_dir / split / self.dataset / "table.jsonl"
 
     def query_path(self, split: str) -> Path:
         return self.table_dir / split / self.dataset / "query.jsonl"
+
+    def query_gen_output_path(self, split: str) -> Path:
+        return self.table_dir / split / self.query_gen_output_dataset / "query.jsonl"
+
+    def query_gen_stats_path(self, split: str) -> Path:
+        return self.results_dir / "query_gen" / f"{split}_stats.json"
+
+    def query_gen_failed_path(self, split: str) -> Path:
+        return self.results_dir / "query_gen" / f"{split}_failed.jsonl"
+
+    def query_gen_samples_path(self, split: str) -> Path:
+        return self.results_dir / "query_gen" / f"{split}_samples.jsonl"
 
     def graph_path(self, split: str) -> Path:
         return self.processed_dir / split / self.dataset / "graph.pt"
