@@ -264,17 +264,33 @@ class GraphBuilder:
         print("所有 embeddings 完成。")
 
     def _build_same_page_edges(self, data: HeteroData, page_to_table_idxs: dict):
+        """每張表在同頁中最多連 k_same_page 個鄰居，避免大頁產生 N² 邊爆 GPU。"""
+        import random as _rand
+        rng = _rand.Random(42)
+        k_cap = self.cfg.k_same_page
+
         src, dst = [], []
         for t_idxs in page_to_table_idxs.values():
-            if len(t_idxs) <= 1:
+            n = len(t_idxs)
+            if n <= 1:
                 continue
-            for i in range(len(t_idxs)):
-                for j in range(i + 1, len(t_idxs)):
-                    src.extend([t_idxs[i], t_idxs[j]])
-                    dst.extend([t_idxs[j], t_idxs[i]])
+            if n - 1 <= k_cap:
+                # 小頁直接全連
+                for i in range(n):
+                    for j in range(i + 1, n):
+                        src.extend([t_idxs[i], t_idxs[j]])
+                        dst.extend([t_idxs[j], t_idxs[i]])
+            else:
+                # 大頁：每張表隨機取 k_cap 個同頁鄰居
+                for i, src_idx in enumerate(t_idxs):
+                    others = t_idxs[:i] + t_idxs[i + 1:]
+                    sampled = rng.sample(others, k_cap)
+                    for dst_idx in sampled:
+                        src.append(src_idx)
+                        dst.append(dst_idx)
         if src:
             data["table", "same_page", "table"].edge_index = torch.tensor([src, dst], dtype=torch.long)
-            print(f"same_page 邊: {len(src)} 條")
+            print(f"same_page 邊: {len(src)} 條 (cap={k_cap})")
 
     def _build_similar_table_edges(self, data: HeteroData):
         xt = F.normalize(data["table"].x, p=2, dim=1)

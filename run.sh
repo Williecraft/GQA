@@ -14,6 +14,7 @@ PORT="${GQA_PORT:-5000}"
 DEVICE="${GQA_DEVICE:-cpu}"
 SPLIT="${GQA_SPLIT:-all}"
 TOP_K="${GQA_TOP_K:-10}"
+DATASET="${GQA_DATASET:-datagov}"
 
 if [ -f "$PID_FILE" ]; then
   OLD_PID="$(cat "$PID_FILE")"
@@ -26,7 +27,7 @@ if [ -f "$PID_FILE" ]; then
   fi
 fi
 
-nohup env PYTHONUNBUFFERED=1 ./.venv/bin/python app.py   --host "$HOST"   --port "$PORT"   --device "$DEVICE"   --split "$SPLIT"   --top-k "$TOP_K"   > "$LOG_FILE" 2>&1 < /dev/null &
+nohup env PYTHONUNBUFFERED=1 ./.venv/bin/python app.py   --host "$HOST"   --port "$PORT"   --device "$DEVICE"   --split "$SPLIT"   --top-k "$TOP_K"   --dataset "$DATASET"   > "$LOG_FILE" 2>&1 < /dev/null &
 
 NEW_PID=$!
 echo "$NEW_PID" > "$PID_FILE"

@@ -23,6 +23,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=30, help="訓練回合數")
     parser.add_argument("--lr", type=float, default=5.5e-4, help="學習率")
     parser.add_argument("--batch-size", type=int, default=128, help="批次大小")
+    parser.add_argument("--chunk-size", type=int, default=1024, help="計算 query×table 分數矩陣的分塊大小，OOM 時調小")
+    parser.add_argument("--hidden-channels", type=int, default=768, help="GraphSAGE 隱藏維度，OOM 時調小（如 384/256）")
     parser.add_argument("--patience", type=int, default=10, help="Early stopping 耐心值")
     args = parser.parse_args()
 
@@ -32,6 +34,8 @@ def main():
         num_epochs=args.epochs,
         learning_rate=args.lr,
         batch_size=args.batch_size,
+        chunk_size=args.chunk_size,
+        hidden_channels=args.hidden_channels,
         early_stopping_patience=args.patience,
     )
 

@@ -34,6 +34,7 @@ class Settings:
     # --- 圖構建參數 ---
     k_table: int = 5          # 表格相似度邊 Top-K
     k_column: int = 5         # 欄位相似度邊 Top-K
+    k_same_page: int = 20     # 同頁鄰居最多取 K 個（防止 N² 邊爆炸）
     embed_batch_size: int = 128
 
     # --- 訓練超參數 ---
